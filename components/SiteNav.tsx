@@ -87,11 +87,12 @@ export default function SiteNav() {
   }, [open]);
 
   return (
-    <header
-      ref={root}
-      className="fixed inset-x-0 top-0 z-100 will-change-transform"
-    >
-      <div className="nav-shell">
+    <>
+      <header
+        ref={root}
+        className="fixed inset-x-0 top-0 z-100 will-change-transform"
+      >
+        <div className="nav-shell">
         <div className="mx-auto flex max-w-350 items-center justify-between px-5 py-4 sm:px-8 sm:py-5 lg:px-14">
           <a
             href="#main"
@@ -129,50 +130,72 @@ export default function SiteNav() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-frond/30 text-shell lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-frond/30 text-shell transition-colors duration-300 hover:border-shell lg:hidden"
             >
               <span className="sr-only">
                 {open ? "Close menu" : "Open menu"}
               </span>
-              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
-                <path
-                  d={open ? "M2 2 L16 10 M16 2 L2 10" : "M0 1.5 H18 M0 10.5 H18"}
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
+              {/* Two bars that rotate into the X rather than a second icon.
+                  Both share one origin, so the cross is always symmetric —
+                  the old path was drawn in an 18x12 box and came out squashed. */}
+              <span className="relative block h-4 w-4" aria-hidden="true">
+                <span
+                  className={`absolute left-0 top-1/2 h-[1.5px] w-full rounded-full bg-current transition-transform duration-300 ease-water ${
+                    open ? "rotate-45" : "-translate-y-1"
+                  }`}
                 />
-              </svg>
+                <span
+                  className={`absolute left-0 top-1/2 h-[1.5px] w-full rounded-full bg-current transition-transform duration-300 ease-water ${
+                    open ? "-rotate-45" : "translate-y-1"
+                  }`}
+                />
+              </span>
             </button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
+      {/*
+        Deliberately a sibling of the bar, not a child.
+
+        The bar is transformed (hide-on-scroll plus will-change), and a
+        transformed ancestor becomes the containing block for position:fixed
+        descendants — nested here, `inset-0` resolved to the bar's own ~128px
+        box instead of the viewport, so the panel was clipped and its first
+        item sat above the fold. Outside the transform it fills the screen.
+      */}
       <div
         id="mobile-menu"
         ref={panel}
-        className="fixed inset-0 z-[-1] hidden flex-col justify-center gap-2 overflow-y-auto overscroll-contain bg-abyss px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 lg:hidden!"
+        className="fixed inset-0 z-90 hidden overflow-y-auto overscroll-contain bg-abyss lg:hidden!"
       >
-        <nav aria-label="Mobile">
-          <ul>
-            {nav.map((item) => (
-              <li key={item.href} className="line-mask">
-                <a
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="menu-item display block py-2 text-[clamp(2.25rem,11vw,4rem)] text-shell"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* min-h-full + auto margins centre the content but still allow
+            scrolling when it is taller than the viewport; plain
+            justify-center makes the overflowing top unreachable. */}
+        <div className="flex min-h-full flex-col justify-center px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
+          <nav aria-label="Mobile">
+            <ul>
+              {nav.map((item) => (
+                <li key={item.href} className="line-mask">
+                  <a
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="menu-item display block py-2 text-[clamp(2rem,9vw,3.5rem)] text-shell"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="menu-item mt-10 border-t border-frond/20 pt-6">
-          <p className="data text-sm text-frond">{brand.phone}</p>
-          <p className="data mt-1 text-sm text-frond">{brand.email}</p>
+          <div className="menu-item mt-10 border-t border-frond/20 pt-6">
+            <p className="data text-sm text-frond">{brand.phone}</p>
+            <p className="data mt-1 text-sm text-frond">{brand.email}</p>
+          </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
